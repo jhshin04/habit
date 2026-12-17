@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="건강 습관">
+<meta name="theme-color" content="#F3F1EC">
+<title>건강 습관</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#F3F1EC; --card:#FFFFFF; --ink:#1E2422; --sub:#6E7571; --faint:#A8ADA9; --line:#E6E2DA;
+    --acc:#2D5A4E; --acc-2:#5F8D7F; --acc-soft:#E5EDE9;
+    --sand:#B8895B; --sand-soft:#F2E9DE;
+    --h0:#EAE7E0; --h1:#D2E0D9; --h2:#A5C3B7; --h3:#6C9A8B; --h4:#2D5A4E;
+    --danger:#B4533E;
+    --r:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink)}
+  body{
+    font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;
+    font-size:15px;line-height:1.45;letter-spacing:-0.01em;font-feature-settings:'tnum';
+    padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 92px);
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:0 18px}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+  input,select,textarea{font:inherit;color:var(--ink)}
+  [hidden]{display:none !important}
+
+  /* 헤더 */
+  .top{display:flex;align-items:flex-end;justify-content:space-between;padding:18px 2px 14px}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--sub);text-transform:uppercase}
+  h1{font-size:26px;font-weight:700;letter-spacing:-0.03em;margin:4px 0 0}
+  .datenav{display:flex;gap:6px}
+  .iconbtn{width:36px;height:36px;border-radius:50%;background:var(--card);display:grid;place-items:center;
+    box-shadow:0 1px 0 var(--line)}
+  .iconbtn:disabled{opacity:.35}
+  .iconbtn svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  .card{background:var(--card);border-radius:var(--r);padding:18px;margin-bottom:14px;
+    box-shadow:0 1px 0 rgba(0,0,0,.02),0 8px 24px -18px rgba(30,36,34,.25)}
+  .label{font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--sub);text-transform:uppercase;margin:0 0 12px}
+  .row{display:flex;align-items:center;gap:12px}
+  .between{justify-content:space-between}
+  .muted{color:var(--sub)}
+  .small{font-size:13px}
+
+  /* 링 */
+  .hero{display:flex;align-items:center;gap:20px}
+  .ring{position:relative;width:118px;height:118px;flex:none}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .track{stroke:var(--h0)}
+  .ring .bar{stroke:var(--acc);transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+  .ring .center{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .ring .big{font-size:30px;font-weight:700;letter-spacing:-0.04em;line-height:1}
+  .ring .big small{font-size:16px;color:var(--faint);font-weight:600}
+  .ring .cap{font-size:11px;color:var(--sub);margin-top:4px;letter-spacing:.04em}
+  .stats{flex:1;display:grid;gap:12px}
+  .stat .v{font-size:22px;font-weight:700;letter-spacing:-0.03em}
+  .stat .v span{font-size:13px;font-weight:600;color:var(--sub);margin-left:2px}
+  .stat .k{font-size:12px;color:var(--sub)}
+  .badge{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;
+    background:var(--acc-soft);color:var(--acc)}
+  .badge.pending{background:var(--h0);color:var(--sub)}
+
+  /* 체크리스트 */
+  .check{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;padding:14px 0;border-top:1px solid var(--line)}
+  .check:first-of-type{border-top:0;padding-top:2px}
+  .dot{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid #CFCAC0;display:grid;place-items:center;
+    transition:all .2s ease;margin-top:1px}
+  .dot svg{width:14px;height:14px;stroke:#fff;stroke-width:2.6;fill:none;opacity:0;transform:scale(.6);transition:all .2s ease}
+  .check.on .dot{background:var(--acc);border-color:var(--acc)}
+  .check.on .dot svg{opacity:1;transform:scale(1)}
+  .check .t{font-weight:600}
+  .check .h{font-size:13px;color:var(--sub);margin-top:1px}
+  .check.na{opacity:.4}
+  .check.auto .h{color:var(--acc-2)}
+
+  /* 운동 */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:0 -18px;padding-left:18px;padding-right:18px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;padding:8px 14px;border-radius:999px;background:var(--bg);font-size:14px;font-weight:600;color:var(--sub);transition:all .15s}
+  .chip.on{background:var(--ink);color:#fff}
+  .stepper{display:flex;align-items:center;background:var(--bg);border-radius:14px;height:46px;flex:1}
+  .stepper button{width:44px;height:46px;font-size:20px;color:var(--sub)}
+  .stepper input{flex:1;min-width:0;border:0;background:none;text-align:center;font-size:18px;font-weight:700;outline:none}
+  .unit{font-size:13px;color:var(--sub);margin-right:12px}
+  .primary{height:46px;padding:0 20px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700}
+  .primary:disabled{opacity:.5}
+  .ghost{height:40px;padding:0 14px;border-radius:12px;background:var(--bg);font-weight:600;font-size:14px}
+  .exlist{margin-top:12px}
+  .exitem{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+  .exitem .n{font-weight:600}
+  .exitem .kc{color:var(--sub);font-size:14px}
+  .x{width:28px;height:28px;border-radius:50%;color:var(--faint);font-size:18px;line-height:1}
+  .preview{font-size:13px;color:var(--sub);margin-top:8px}
+
+  /* 식사 */
+  .meals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .meal{background:var(--bg);border-radius:14px;padding:10px 12px}
+  .meal label{display:block;font-size:12px;color:var(--sub);font-weight:600}
+  .meal .in{display:flex;align-items:baseline;gap:4px}
+  .meal input{width:100%;border:0;background:none;font-size:18px;font-weight:700;outline:none;padding:2px 0}
+  .meal span{font-size:12px;color:var(--faint)}
+  .balance{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .bal-bar{height:8px;border-radius:99px;background:var(--h0);position:relative;overflow:hidden;margin:8px 0 6px}
+  .bal-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--sand)}
+  .bal-bar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+
+  textarea{width:100%;min-height:70px;border:0;border-radius:14px;background:var(--bg);padding:12px 14px;resize:vertical;outline:none}
+
+  /* 습관 */
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .tile{background:var(--card);border-radius:16px;padding:14px 12px}
+  .tile .v{font-size:24px;font-weight:700;letter-spacing:-0.04em}
+  .tile .v span{font-size:13px;color:var(--sub);font-weight:600;margin-left:1px}
+  .tile .k{font-size:12px;color:var(--sub)}
+  .heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px}
+  .heat .c{aspect-ratio:1;border-radius:4px;background:var(--h0);transition:transform .15s}
+  .heat .c.future{background:transparent}
+  .heat .c.today{outline:1.5px solid var(--ink);outline-offset:1px}
+  .heatwrap{display:grid;grid-template-columns:18px 1fr;gap:6px}
+  .wdl{display:grid;grid-template-rows:repeat(7,1fr);gap:4px;font-size:10px;color:var(--faint);align-items:center}
+  .months{display:grid;gap:4px;font-size:10px;color:var(--faint);margin:0 0 6px 24px;height:14px}
+  .months span{white-space:nowrap;overflow:visible}
+  .legend{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:11px;color:var(--faint);margin-top:10px}
+  .legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .rate{display:grid;grid-template-columns:1fr 46px;gap:4px 12px;align-items:center;margin:10px 0}
+  .rate .nm{font-size:14px;font-weight:600}
+  .rate .pc{font-size:14px;font-weight:700;text-align:right}
+  .rate .tr{grid-column:1/3;height:6px;background:var(--h0);border-radius:99px;overflow:hidden}
+  .rate .tr i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+
+  /* 추이 */
+  .seg{display:inline-flex;background:var(--card);border-radius:12px;padding:3px}
+  .seg button{padding:7px 14px;border-radius:9px;font-size:13px;font-weight:600;color:var(--sub)}
+  .seg button.on{background:var(--ink);color:#fff}
+  .chartbox{position:relative;height:210px}
+  .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--faint);font-size:13px;text-align:center}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fields .field:first-child{grid-column:1/3}
+  .field{background:var(--bg);border-radius:14px;padding:10px 12px}
+  .field label{display:block;font-size:12px;color:var(--sub);font-weight:600}
+  .field input,.field select{width:100%;border:0;background:none;font-size:16px;font-weight:700;outline:none;padding:2px 0;-webkit-appearance:none;appearance:none}
+  .delta{font-size:13px;font-weight:600}
+  .delta.down{color:var(--acc)} .delta.up{color:var(--danger)}
+
+  /* 설정 */
+  .days{display:flex;gap:6px}
+  .days button{flex:1;height:40px;border-radius:12px;background:var(--bg);font-weight:600;color:var(--sub)}
+  .days button.on{background:var(--ink);color:#fff}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .note{font-size:12px;color:var(--sub);margin-top:10px}
+  a.link{color:var(--acc);font-weight:600;text-decoration:none}
+
+  /* 탭바 */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);
+    background:rgba(243,241,236,.86);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);
+    border-top:1px solid rgba(0,0,0,.04)}
+  .tabbar .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;font-weight:600;color:var(--faint)}
+  .tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tab.on{color:var(--ink)}
+
+  .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:all .25s;z-index:20;
+    max-width:90%;text-align:center;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .loading{min-height:60vh;display:grid;place-items:center;color:var(--sub)}
+  .spin{width:28px;height:28px;border-radius:50%;border:2.5px solid var(--h0);border-top-color:var(--acc);animation:sp 0.9s linear infinite;margin:0 auto 12px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .connect{min-height:80vh;display:flex;flex-direction:column;justify-content:center}
+  .connect .field{margin-bottom:10px;background:var(--card)}
+  .connect .field input{font-size:14px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loading" class="loading" hidden><div><div class="spin"></div>불러오는 중…</div></div>
+
+  <!-- 처음 연결 -->
+  <section id="connect" class="connect" hidden>
+    <div class="eyebrow">Setup</div>
+    <h1 style="margin-bottom:8px">기록 시트와 연결하기</h1>
+    <p class="muted small" style="margin:0 0 18px">Apps Script에서 배포한 웹 앱 URL과, setup을 실행했을 때 나온 비밀 키를 넣어 주세요. 한 번만 하면 돼요.</p>
+    <div class="field"><label>웹 앱 URL</label><input id="cUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off"></div>
+    <div class="field"><label>비밀 키</label><input id="cKey" type="text" placeholder="32자리 영문·숫자" autocapitalize="off" autocorrect="off"></div>
+    <button class="primary" id="cGo" style="width:100%;margin-top:6px">연결하기</button>
+    <p class="small muted" id="cMsg" style="margin-top:12px"></p>
+  </section>
+
+  <!-- 오늘 -->
+  <section id="tab-today" hidden>
+    <div class="top">
+      <div>
+        <div class="eyebrow" id="dateEyebrow"></div>
+        <h1 id="dateTitle"></h1>
+      </div>
+      <div class="datenav">
+        <button class="iconbtn" id="prevDay" aria-label="이전 날"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="iconbtn" id="nextDay" aria-label="다음 날"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hero">
+        <div class="ring">
+          <svg width="118" height="118" viewBox="0 0 118 118">
+            <circle class="track" cx="59" cy="59" r="50" fill="none" stroke-width="10"/>
+            <circle class="bar" id="ringBar" cx="59" cy="59" r="50" fill="none" stroke-width="10" stroke-linecap="round"
+              stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+          </svg>
+          <div class="center"><div><div class="big" id="ringNum">0<small>/4</small></div><div class="cap">오늘의 약속</div></div></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="v" id="streakNow">0<span>일</span></div><div class="k">연속으로 지킨 날</div></div>
+          <div class="stat"><div class="v" id="weekRate">0<span>%</span></div><div class="k">이번 주 달성률</div></div>
+          <div><span class="badge pending" id="saveBadge">기록 전</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="label">약속</p>
+      <div id="checks"></div>
+    </div>
+
+    <div class="card">
+      <div class="row between"><p class="label" style="margin:0">운동</p><span class="small muted" id="exSum"></span></div>
+      <div class="chips" id="actChips" style="margin-top:12px"></div>
+      <div class="row" style="margin-top:12px">
+        <div class="stepper">
+          <button id="minDown" aria-label="5분 줄이기">−</button>
+          <input id="exMin" type="number" inputmode="numeric" value="30" min="1" max="600">
+          <span class="unit">분</span>
+          <button id="minUp" aria-label="5분 늘리기">+</button>
+        </div>
+        <button class="primary" id="addEx">추가</button>
+      </div>
+      <div class="preview" id="exPreview"></div>
+      <div class="exlist" id="exList"></div>
+    </div>
+
+    <div class="card">
+      <p class="label">식사 칼로리</p>
+      <div class="meals" id="meals"></div>
+      <div class="balance">
+        <div class="row between small">
+          <span>섭취 <b id="inTotal">–</b></span>
+          <span class="muted">소비 추정 <b id="outTotal" style="color:var(--ink)">–</b></span>
+        </div>
+        <div class="bal-bar"><i id="balFill"></i><b id="balMark"></b></div>
+        <div class="small muted" id="balNote"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="label">메모</p>
+      <textarea id="memo" placeholder="오늘 컨디션, 특별했던 일 등"></textarea>
+    </div>
+  </section>
+
+  <!-- 습관 -->
+  <section id="tab-habit" hidden>
+    <div class="top"><div><div class="eyebrow">Consistency</div><h1>얼마나 잘 지켰나</h1></div></div>
+    <div class="tiles">
+      <div class="tile"><div class="v" id="tStreak">0<span>일</span></div><div class="k">지금 연속</div></div>
+      <div class="tile"><div class="v" id="tBest">0<span>일</span></div><div class="k">최장 연속</div></div>
+      <div class="tile"><div class="v" id="tRate">0<span>%</span></div><div class="k">최근 30일</div></div>
+    </div>
+    <div class="card">
+      <div class="row between"><p class="label" style="margin:0">최근 16주</p><span class="small muted" id="heatCount"></span></div>
+      <div style="margin-top:14px">
+        <div class="months" id="months"></div>
+        <div class="heatwrap">
+          <div class="wdl"><span>월</span><span></span><span>수</span><span></span><span>금</span><span></span><span>일</span></div>
+          <div class="heat" id="heat"></div>
+        </div>
+      </div>
+      <div class="legend">적게 <i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i> 다 지킴</div>
+    </div>
+    <div class="card">
+      <p class="label">약속별 달성률 · 최근 30일</p>
+      <div id="rates"></div>
+      <div class="note">‘운동 후 단백질’은 운동한 날만 계산해요. 기록하지 않은 날은 빼고 계산해요.</div>
+    </div>
+  </section>
+
+  <!-- 추이 -->
+  <section id="tab-trend" hidden>
+    <div class="top">
+      <div><div class="eyebrow">Trends</div><h1>몸의 변화</h1></div>
+      <div class="seg" id="range">
+        <button data-r="28" class="on">4주</button><button data-r="84">12주</button><button data-r="9999">전체</button>
+      </div>
+    </div>
+    <div class="card">
+      <p class="label">주 1회 측정</p>
+      <div class="fields">
+        <div class="field"><label>날짜</label><input id="mDate" type="date"></div>
+        <div class="field"><label>체중 kg</label><input id="mWeight" type="number" inputmode="decimal" step="0.1" placeholder="68.0"></div>
+        <div class="field"><label>허리 cm</label><input id="mWaist" type="number" inputmode="decimal" step="0.1" placeholder="–"></div>
+      </div>
+      <div class="row between" style="margin-top:12px">
+        <span class="small muted" id="mSummary"></span>
+        <button class="primary" id="saveMeasure">저장</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row between"><p class="label" style="margin:0">체중 · 허리둘레</p><span class="delta" id="wDelta"></span></div>
+      <div class="chartbox" style="margin-top:12px"><canvas id="cBody"></canvas><div class="empty" id="eBody" hidden>측정 기록이 쌓이면 그래프가 보여요</div></div>
+    </div>
+    <div class="card">
+      <div class="row between"><p class="label" style="margin:0">섭취 vs 소비</p><span class="small muted" id="kAvg"></span></div>
+      <div class="chartbox" style="margin-top:12px"><canvas id="cKcal"></canvas><div class="empty" id="eKcal" hidden>식사 칼로리를 기록하면 그래프가 보여요</div></div>
+      <div class="note">소비 = 기초대사량 × 1.2 + 기록한 운동. 모두 추정치예요.</div>
+    </div>
+    <div class="card">
+      <div class="row between"><p class="label" style="margin:0">운동 시간</p><span class="small muted" id="exTot"></span></div>
+      <div class="chartbox" style="margin-top:12px"><canvas id="cEx"></canvas><div class="empty" id="eEx" hidden>운동을 기록하면 그래프가 보여요</div></div>
+    </div>
+  </section>
+
+  <!-- 설정 -->
+  <section id="tab-settings" hidden>
+    <div class="top"><div><div class="eyebrow">Settings</div><h1>설정</h1></div></div>
+    <div class="card">
+      <p class="label">칼로리 계산용 정보</p>
+      <div class="grid2">
+        <div class="field"><label>키 cm</label><input id="pH" type="number" inputmode="decimal"></div>
+        <div class="field"><label>나이</label><input id="pA" type="number" inputmode="numeric"></div>
+        <div class="field"><label>성별</label><select id="pS"><option value="F">여성</option><option value="M">남성</option></select></div>
+        <div class="field"><label>기본 체중 kg</label><input id="pW" type="number" inputmode="decimal" step="0.1"></div>
+      </div>
+      <button class="ghost" id="saveProf" style="width:100%;margin-top:12px">저장</button>
+      <div class="note">측정 기록이 있으면 그 체중을, 없으면 기본 체중을 씁니다. 운동 칼로리는 MET × 체중 × 시간으로 계산한 추정치예요.</div>
+    </div>
+    <div class="card">
+      <p class="label">기록 보관</p>
+      <div class="row between"><span>구글 시트</span><a class="link" id="sheetLink" target="_blank">열기 →</a></div>
+      <div class="note">모든 기록은 시트의 daily · exercise · weekly 탭에 쌓여요.</div>
+      <button class="ghost" id="reconnect" style="width:100%;margin-top:12px">연결 다시 설정</button>
+    </div>
+  </section>
+</div>
+
+<nav class="tabbar" id="tabbar" hidden>
+  <div class="in">
+    <button class="tab on" data-tab="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>오늘</button>
+    <button class="tab" data-tab="habit"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>습관</button>
+    <button class="tab" data-tab="trend"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>추이</button>
+    <button class="tab" data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button>
+  </div>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ───────── Apps Script 연결 ───────── */
+const CFG_KEY = 'hh_cfg';
+function readCfg() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('u') && h.get('k')) return { url: h.get('u'), key: h.get('k') };
+  try { return JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch (e) { return null; }
+}
+function writeCfg(c) {
+  try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) {}
+  // 홈 화면에 추가할 때 주소에 연결 정보가 함께 저장되도록 해요
+  history.replaceState(null, '', '#u=' + encodeURIComponent(c.url) + '&k=' + encodeURIComponent(c.key));
+}
+let CFG = readCfg();
+function api(action, args) {
+  return fetch(CFG.url, { method: 'POST', body: JSON.stringify({ key: CFG.key, action: action, args: args || [] }) })
+    .then(r => { if (!r.ok) throw new Error('서버 응답 ' + r.status); return r.json(); })
+    .then(j => { if (!j.ok) throw new Error(j.error); return j.data; })
+    .catch(e => { throw new Error(e.message === 'Failed to fetch' || e.message === 'Load failed' ? '인터넷 연결이나 웹 앱 URL을 확인해 주세요.' : e.message); });
+}
+// 기존 코드의 google.script.run 호출을 그대로 쓰기 위한 연결부
+window.google = { script: { get run() {
+  let ok = () => {}, fail = () => {};
+  const base = { withSuccessHandler(f) { ok = f; return p; }, withFailureHandler(f) { fail = f; return p; } };
+  const p = new Proxy(base, { get(t, k) { return k in t ? t[k] : (...a) => { api(k, a).then(ok, fail); }; } });
+  return p;
+} } };
+</script>
+<script>
+/* ───────── 상태 ───────── */
+const S = { items: [], acts: [], daily: {}, ex: [], weekly: [], profile: {},
+            cur: null, today: null, act: 'wall', range: 28 };
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const MEALS = [['b', '아침'], ['l', '점심'], ['d', '저녁'], ['s', '간식']];
+const $ = id => document.getElementById(id);
+const charts = {};
+
+/* ───────── 날짜 ───────── */
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+
+/* ───────── 계산 ───────── */
+function blank(date) {
+  const checks = {}; S.items.forEach(it => checks[it.key] = false);
+  return { date, checks, kcal: { b: null, l: null, d: null, s: null }, memo: '', done: 0, total: 0, intake: null, exMin: 0, exKcal: 0 };
+}
+function rec(date) { return S.daily[date] || (S.daily[date] = blank(date)); }
+function recompute(r) {
+  if (r.exMin >= 10) r.checks.exercise = true;
+  S.items.forEach(it => { if (it.needs && !r.checks[it.needs]) r.checks[it.key] = false; });
+  let done = 0, total = 0;
+  S.items.forEach(it => { if (it.needs && !r.checks[it.needs]) return; total++; if (r.checks[it.key]) done++; });
+  r.done = done; r.total = total;
+  const v = MEALS.map(m => r.kcal[m[0]]).filter(x => x !== null);
+  r.intake = v.length ? v.reduce((a, b) => a + b, 0) : null;
+}
+const recorded = r => r && (r.done > 0 || r.intake !== null || r.exMin > 0 || r.memo);
+const success = r => !!r && r.total > 0 && r.done >= r.total - 1;
+const ratio = r => (r && r.total) ? r.done / r.total : 0;
+
+function streakAt(end) {
+  let d = end; if (!success(S.daily[d])) d = addDays(d, -1);
+  let n = 0; while (success(S.daily[d])) { n++; d = addDays(d, -1); }
+  return n;
+}
+function bestStreak() {
+  const ds = Object.keys(S.daily).filter(d => success(S.daily[d])).sort();
+  let best = 0, run = 0, prev = null;
+  ds.forEach(d => { run = (prev && addDays(prev, 1) === d) ? run + 1 : 1; best = Math.max(best, run); prev = d; });
+  return best;
+}
+function weekRate() {
+  const t = parse(S.today); const back = (t.getDay() + 6) % 7; // 월요일 시작
+  let ok = 0, n = 0;
+  for (let i = back; i >= 0; i--) { const d = addDays(S.today, -i); if (i === 0 && !recorded(S.daily[d])) continue; n++; if (success(S.daily[d])) ok++; }
+  return n ? Math.round(ok / n * 100) : 0;
+}
+function weightOn(date) {
+  let w = null; const ws = S.weekly.filter(x => x.weight !== null);
+  ws.forEach(x => { if (x.date <= date) w = x.weight; });
+  if (w === null && ws.length) w = ws[0].weight;
+  return w === null ? Number(S.profile.weight) || 65 : w;
+}
+function bmr(date) {
+  const p = S.profile, w = weightOn(date);
+  return 10 * w + 6.25 * Number(p.height) - 5 * Number(p.age) + (p.sex === 'M' ? 5 : -161);
+}
+const burn = (date, exK) => bmr(date) * 1.2 + (exK || 0);
+
+/* ───────── 오늘 탭 ───────── */
+function renderToday() {
+  const r = rec(S.cur); recompute(r);
+  const d = parse(S.cur);
+  $('dateEyebrow').textContent = (S.cur === S.today ? 'Today · ' : '') + d.getFullYear();
+  $('dateTitle').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WD[d.getDay()] + '요일';
+  $('nextDay').disabled = S.cur >= S.today;
+
+  const C = 314.16;
+  $('ringBar').style.strokeDashoffset = C * (1 - ratio(r));
+  $('ringBar').style.stroke = success(r) ? 'var(--acc)' : 'var(--acc-2)';
+  $('ringNum').innerHTML = r.done + '<small>/' + r.total + '</small>';
+  $('streakNow').innerHTML = streakAt(S.today) + '<span>일</span>';
+  $('weekRate').innerHTML = weekRate() + '<span>%</span>';
+
+  const box = $('checks'); box.innerHTML = '';
+  S.items.forEach(it => {
+    const na = it.needs && !r.checks[it.needs];
+    const auto = it.key === 'exercise' && r.exMin >= 10;
+    const b = document.createElement('button');
+    b.className = 'check' + (r.checks[it.key] ? ' on' : '') + (na ? ' na' : '') + (auto ? ' auto' : '');
+    b.innerHTML = '<span class="dot"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><div class="t"></div><div class="h"></div></span>';
+    b.querySelector('.t').textContent = it.label;
+    b.querySelector('.h').textContent = na ? '운동한 날만 해당돼요' : auto ? '운동 ' + r.exMin + '분 기록 · 자동 체크' : it.hint;
+    b.onclick = () => {
+      if (na || auto) return;
+      r.checks[it.key] = !r.checks[it.key];
+      if (navigator.vibrate) navigator.vibrate(8);
+      dirtyNow();
+    };
+    box.appendChild(b);
+  });
+
+  // 운동
+  const list = S.ex.filter(e => e.date === S.cur);
+  $('exSum').textContent = list.length ? r.exMin + '분 · ' + fmt(r.exKcal) + ' kcal' : '';
+  const el = $('exList'); el.innerHTML = '';
+  list.forEach(e => {
+    const row = document.createElement('div'); row.className = 'exitem';
+    row.innerHTML = '<div><span class="n"></span> <span class="kc"></span></div><button class="x" aria-label="삭제">×</button>';
+    row.querySelector('.n').textContent = e.activity + ' ' + e.minutes + '분';
+    row.querySelector('.kc').textContent = '· ' + fmt(e.kcal) + ' kcal';
+    row.querySelector('.x').onclick = () => delEx(e.id);
+    el.appendChild(row);
+  });
+  renderChips(); updatePreview();
+
+  // 식사
+  MEALS.forEach(m => { const i = $('meal-' + m[0]); if (document.activeElement !== i) i.value = r.kcal[m[0]] === null ? '' : r.kcal[m[0]]; });
+  renderBalance(r);
+  if (document.activeElement !== $('memo')) $('memo').value = r.memo || '';
+}
+
+function renderBalance(r) {
+  const out = burn(S.cur, r.exKcal);
+  $('outTotal').textContent = fmt(out) + ' kcal';
+  $('inTotal').textContent = r.intake === null ? '–' : fmt(r.intake) + ' kcal';
+  const max = Math.max(out, r.intake || 0) * 1.1;
+  $('balFill').style.width = ((r.intake || 0) / max * 100) + '%';
+  $('balMark').style.left = (out / max * 100) + '%';
+  if (r.intake === null) { $('balNote').textContent = '식사 칼로리를 넣으면 차이를 보여 드려요.'; return; }
+  const diff = r.intake - out;
+  $('balNote').textContent = diff <= 0 ? '소비보다 ' + fmt(-diff) + ' kcal 적게 드셨어요.' : '소비보다 ' + fmt(diff) + ' kcal 더 드셨어요.';
+}
+
+function renderChips() {
+  const c = $('actChips'); c.innerHTML = '';
+  S.acts.forEach(a => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (S.act === a.key ? ' on' : ''); b.textContent = a.label;
+    b.onclick = () => { S.act = a.key; renderChips(); updatePreview(); };
+    c.appendChild(b);
+  });
+}
+function updatePreview() {
+  const a = S.acts.find(x => x.key === S.act); const m = Number($('exMin').value) || 0;
+  const w = weightOn(S.cur);
+  $('exPreview').textContent = a && m > 0 ? '약 ' + fmt(a.met * w * m / 60) + ' kcal (MET ' + a.met + ' · ' + w + 'kg 기준)' : '';
+}
+
+/* ───────── 저장 (자동) ───────── */
+const dirty = new Set(); let timer = null, saving = false;
+function dirtyNow() { dirty.add(S.cur); renderToday(); setBadge('wait'); clearTimeout(timer); timer = setTimeout(flush, 700); }
+function flush() {
+  clearTimeout(timer);
+  if (saving || !dirty.size) return;
+  const date = dirty.values().next().value; dirty.delete(date);
+  const r = rec(date); saving = true; setBadge('saving');
+  google.script.run
+    .withSuccessHandler(res => { saving = false; mergeDay(res); setBadge('ok'); flush(); })
+    .withFailureHandler(err => { saving = false; dirty.add(date); setBadge('fail'); toast('저장 실패: ' + err.message); })
+    .saveDay(date, { checks: r.checks, kcal: r.kcal, memo: r.memo });
+}
+function mergeDay(res) {
+  const n = res.rec, date = n.date;
+  S.ex = S.ex.filter(e => e.date !== date).concat(res.exercises);
+  if (dirty.has(date)) { const r = rec(date); r.exMin = n.exMin; r.exKcal = n.exKcal; recompute(r); }
+  else S.daily[date] = n;
+  if (date === S.cur) renderToday();
+}
+function setBadge(s) {
+  const b = $('saveBadge');
+  const map = { none: ['기록 전', true], wait: ['저장 대기', true], saving: ['저장 중…', true], ok: ['저장됨 ✓', false], fail: ['저장 실패', true] };
+  b.textContent = map[s][0]; b.classList.toggle('pending', map[s][1]);
+}
+
+function addEx() {
+  const m = Number($('exMin').value);
+  if (!(m > 0)) { toast('운동 시간을 입력해 주세요.'); return; }
+  const btn = $('addEx'); btn.disabled = true;
+  google.script.run
+    .withSuccessHandler(res => { btn.disabled = false; mergeDay(res); setBadge('ok'); toast('운동을 기록했어요'); })
+    .withFailureHandler(err => { btn.disabled = false; toast(err.message); })
+    .addExercise(S.cur, S.act, m);
+}
+function delEx(id) {
+  google.script.run
+    .withSuccessHandler(res => { mergeDay(res); setBadge('ok'); })
+    .withFailureHandler(err => toast(err.message))
+    .deleteExercise(id);
+}
+
+/* ───────── 습관 탭 ───────── */
+function heatColor(r) {
+  if (!recorded(r)) return 'var(--h0)';
+  const x = ratio(r);
+  return x >= 1 ? 'var(--h4)' : success(r) ? 'var(--h3)' : x >= 0.5 ? 'var(--h2)' : 'var(--h1)';
+}
+function renderHabit() {
+  $('tStreak').innerHTML = streakAt(S.today) + '<span>일</span>';
+  $('tBest').innerHTML = bestStreak() + '<span>일</span>';
+
+  // 최근 30일
+  let ok = 0, n = 0; const per = {}; S.items.forEach(it => per[it.key] = [0, 0]);
+  for (let i = 0; i < 30; i++) {
+    const r = S.daily[addDays(S.today, -i)]; if (!recorded(r)) continue;
+    n++; if (success(r)) ok++;
+    S.items.forEach(it => { if (it.needs && !r.checks[it.needs]) return; per[it.key][1]++; if (r.checks[it.key]) per[it.key][0]++; });
+  }
+  $('tRate').innerHTML = (n ? Math.round(ok / n * 100) : 0) + '<span>%</span>';
+
+  // 히트맵: 16주, 월요일 시작
+  const weeks = 16, t = parse(S.today);
+  const start = addDays(S.today, -((t.getDay() + 6) % 7) - (weeks - 1) * 7);
+  const heat = $('heat'); heat.innerHTML = ''; heat.style.gridTemplateColumns = 'repeat(' + weeks + ',1fr)';
+  const months = $('months'); months.innerHTML = ''; months.style.gridTemplateColumns = 'repeat(' + weeks + ',1fr)';
+  let cnt = 0, lastM = -1;
+  for (let w = 0; w < weeks; w++) {
+    const wd = parse(addDays(start, w * 7));
+    const sp = document.createElement('span');
+    if (wd.getMonth() !== lastM) { sp.textContent = (wd.getMonth() + 1) + '월'; lastM = wd.getMonth(); }
+    months.appendChild(sp);
+    for (let k = 0; k < 7; k++) {
+      const ds = addDays(start, w * 7 + k), r = S.daily[ds];
+      const c = document.createElement('div'); c.className = 'c';
+      if (ds > S.today) c.classList.add('future');
+      else { c.style.background = heatColor(r); if (success(r)) cnt++; c.onclick = () => { S.cur = ds; go('today'); }; }
+      if (ds === S.today) c.classList.add('today');
+      c.title = ds;
+      heat.appendChild(c);
+    }
+  }
+  $('heatCount').textContent = '지킨 날 ' + cnt + '일';
+
+  const box = $('rates'); box.innerHTML = '';
+  S.items.forEach(it => {
+    const p = per[it.key], pc = p[1] ? Math.round(p[0] / p[1] * 100) : 0;
+    const d = document.createElement('div'); d.className = 'rate';
+    d.innerHTML = '<span class="nm"></span><span class="pc"></span><div class="tr"><i style="width:0"></i></div>';
+    d.querySelector('.nm').textContent = it.label;
+    d.querySelector('.pc').textContent = p[1] ? pc + '%' : '–';
+    box.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => { d.querySelector('i').style.width = pc + '%'; }));
+  });
+}
+
+/* ───────── 추이 탭 ───────── */
+function chartDefaults() {
+  if (!window.Chart) return false;
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.font.size = 11;
+  Chart.defaults.color = '#8F9692';
+  Chart.defaults.plugins.legend.labels.boxWidth = 8;
+  Chart.defaults.plugins.legend.labels.boxHeight = 8;
+  Chart.defaults.plugins.legend.labels.usePointStyle = true;
+  Chart.defaults.plugins.tooltip.backgroundColor = '#1E2422';
+  Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.cornerRadius = 10;
+  Chart.defaults.maintainAspectRatio = false;
+  return true;
+}
+const grid = { color: 'rgba(30,36,34,.06)', drawTicks: false };
+const axisX = { grid: { display: false }, border: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 } };
+const axisY = extra => Object.assign({ grid, border: { display: false }, ticks: { padding: 6, maxTicksLimit: 5 } }, extra || {});
+const shortDate = s => { const d = parse(s); return (d.getMonth() + 1) + '/' + d.getDate(); };
+function draw(id, cfg, emptyId, isEmpty) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+  $(emptyId).hidden = !isEmpty;
+  if (isEmpty || !window.Chart) return;
+  charts[id] = new Chart($(id), cfg);
+}
+
+function renderTrend() {
+  if (!chartDefaults()) { ['eBody', 'eKcal', 'eEx'].forEach(e => { $(e).hidden = false; $(e).textContent = '그래프를 불러오지 못했어요 (인터넷 연결 확인)'; }); }
+  const from = S.range >= 9999 ? '0000-00-00' : addDays(S.today, -S.range + 1);
+
+  // 측정 요약
+  const ws = S.weekly;
+  const lastW = ws.filter(x => x.weight !== null).slice(-1)[0];
+  $('mSummary').textContent = lastW ? '최근 ' + shortDate(lastW.date) + ' · ' + lastW.weight + 'kg' : '아직 측정 기록이 없어요';
+
+  // 체중·허리
+  const wr = ws.filter(x => x.date >= from);
+  const wPts = wr.filter(x => x.weight !== null), cPts = wr.filter(x => x.waist !== null);
+  if (wPts.length >= 2) {
+    const dlt = wPts[wPts.length - 1].weight - wPts[0].weight;
+    $('wDelta').textContent = (dlt > 0 ? '+' : '') + dlt.toFixed(1) + ' kg';
+    $('wDelta').className = 'delta ' + (dlt <= 0 ? 'down' : 'up');
+  } else $('wDelta').textContent = '';
+  draw('cBody', {
+    type: 'line',
+    data: { labels: wr.map(x => shortDate(x.date)), datasets: [
+      { label: '체중 kg', data: wr.map(x => x.weight), borderColor: '#2D5A4E', backgroundColor: '#2D5A4E', yAxisID: 'y',
+        tension: .35, pointRadius: 3, pointHoverRadius: 5, borderWidth: 2.2, spanGaps: true },
+      { label: '허리 cm', data: wr.map(x => x.waist), borderColor: '#B8895B', backgroundColor: '#B8895B', yAxisID: 'y2',
+        tension: .35, pointRadius: 3, borderWidth: 1.8, borderDash: [4, 4], spanGaps: true, hidden: !cPts.length }
+    ] },
+    options: { plugins: { legend: { position: 'top', align: 'end' } }, interaction: { mode: 'index', intersect: false },
+      scales: { x: axisX, y: axisY({ grace: '5%' }), y2: axisY({ position: 'right', grid: { display: false }, display: cPts.length > 0, grace: '5%' }) } }
+  }, 'eBody', wPts.length + cPts.length < 2);
+
+  // 날짜 목록
+  const days = [];
+  let first = from;
+  if (S.range >= 9999) {
+    const all = Object.keys(S.daily).concat(S.ex.map(e => e.date)).sort();
+    first = all[0] || S.today;
+  }
+  for (let d = first; d <= S.today; d = addDays(d, 1)) days.push(d);
+  const weekly = days.length > 42;
+  const buckets = weekly ? groupWeeks(days) : days.map(d => [d]);
+  const lab = buckets.map(b => shortDate(b[0]));
+
+  // 섭취 vs 소비 (일 평균)
+  const kIn = [], kOut = []; let sIn = 0, sOut = 0, nk = 0;
+  buckets.forEach(b => {
+    const rs = b.map(d => S.daily[d]).filter(r => r && r.intake !== null);
+    if (!rs.length) { kIn.push(null); kOut.push(null); return; }
+    const i = rs.reduce((a, r) => a + r.intake, 0) / rs.length;
+    const o = rs.reduce((a, r) => a + burn(r.date, r.exKcal), 0) / rs.length;
+    kIn.push(Math.round(i)); kOut.push(Math.round(o)); sIn += i; sOut += o; nk++;
+  });
+  $('kAvg').textContent = nk ? '평균 ' + (sIn - sOut > 0 ? '+' : '−') + fmt(Math.abs(sIn - sOut) / nk) + ' kcal/일' : '';
+  draw('cKcal', {
+    type: 'bar',
+    data: { labels: lab, datasets: [
+      { type: 'bar', label: '섭취', data: kIn, backgroundColor: 'rgba(184,137,91,.75)', borderRadius: 6, maxBarThickness: 18, order: 2 },
+      { type: 'line', label: '소비 추정', data: kOut, borderColor: '#2D5A4E', backgroundColor: '#2D5A4E', tension: .35,
+        pointRadius: 2.5, borderWidth: 2.2, spanGaps: true, order: 1 }
+    ] },
+    options: { plugins: { legend: { position: 'top', align: 'end' },
+      tooltip: { callbacks: { label: c => c.dataset.label + ' ' + fmt(c.parsed.y) + ' kcal' } } },
+      interaction: { mode: 'index', intersect: false },
+      scales: { x: axisX, y: axisY({ beginAtZero: false, grace: '10%' }) } }
+  }, 'eKcal', nk === 0);
+
+  // 운동 (종류별 누적)
+  const exIn = S.ex.filter(e => e.date >= days[0] && e.date <= S.today);
+  const used = S.acts.filter(a => exIn.some(e => e.type === a.key));
+  const pal = ['#2D5A4E', '#5F8D7F', '#9DBDB0', '#B8895B', '#D8BC9A', '#46524E', '#8A9A94', '#C9CEC9'];
+  const totMin = exIn.reduce((a, e) => a + e.minutes, 0);
+  $('exTot').textContent = totMin ? '총 ' + fmt(totMin) + '분 · ' + fmt(exIn.reduce((a, e) => a + e.kcal, 0)) + ' kcal' + (weekly ? ' · 주별' : '') : '';
+  draw('cEx', {
+    type: 'bar',
+    data: { labels: lab, datasets: used.map(a => ({
+      label: a.label, backgroundColor: pal[S.acts.indexOf(a) % pal.length], borderRadius: 4, maxBarThickness: 18,
+      data: buckets.map(b => exIn.filter(e => e.type === a.key && b.indexOf(e.date) >= 0).reduce((s, e) => s + e.minutes, 0) || null)
+    })) },
+    options: { plugins: { legend: { position: 'top', align: 'end' },
+      tooltip: { callbacks: { label: c => c.dataset.label + ' ' + c.parsed.y + '분' } } },
+      scales: { x: Object.assign({}, axisX, { stacked: true }), y: axisY({ stacked: true, beginAtZero: true }) } }
+  }, 'eEx', !exIn.length);
+}
+function groupWeeks(days) {
+  const out = []; let cur = [];
+  days.forEach(d => { if (parse(d).getDay() === 1 && cur.length) { out.push(cur); cur = []; } cur.push(d); });
+  if (cur.length) out.push(cur);
+  return out;
+}
+
+function saveMeasure() {
+  const btn = $('saveMeasure'); btn.disabled = true;
+  google.script.run
+    .withSuccessHandler(res => { btn.disabled = false; S.weekly = res.weekly; $('mWeight').value = ''; $('mWaist').value = '';
+      toast('저장했어요'); renderTrend(); })
+    .withFailureHandler(err => { btn.disabled = false; toast(err.message); })
+    .saveMeasure($('mDate').value, $('mWeight').value, $('mWaist').value);
+}
+
+/* ───────── 설정 탭 ───────── */
+function renderSettings() {
+  const p = S.profile; $('pH').value = p.height; $('pA').value = p.age; $('pS').value = p.sex; $('pW').value = p.weight;
+}
+function saveProf() {
+  google.script.run
+    .withSuccessHandler(p => { S.profile = p; toast('저장했어요'); })
+    .withFailureHandler(err => toast(err.message))
+    .saveProfile({ height: $('pH').value, age: $('pA').value, sex: $('pS').value, weight: $('pW').value });
+}
+
+/* ───────── 공통 ───────── */
+function go(tab) {
+  ['today', 'habit', 'trend', 'settings'].forEach(t => { $('tab-' + t).hidden = t !== tab; });
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  if (tab === 'today') renderToday();
+  if (tab === 'habit') renderHabit();
+  if (tab === 'trend') renderTrend();
+  if (tab === 'settings') renderSettings();
+  window.scrollTo(0, 0);
+}
+let toastT = null;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+
+function init(data) {
+  S.items = data.items; S.acts = data.activities; S.daily = data.daily; S.ex = data.exercises;
+  S.weekly = data.weekly; S.profile = data.profile;
+  S.today = ymd(new Date()); S.cur = S.today;
+  $('sheetLink').href = data.sheetUrl;
+  $('mDate').value = S.today;
+
+  // 식사 입력칸
+  $('meals').innerHTML = MEALS.map(m => '<div class="meal"><label>' + m[1] + '</label><div class="in"><input id="meal-' + m[0] +
+    '" type="number" inputmode="numeric" placeholder="–"><span>kcal</span></div></div>').join('');
+  MEALS.forEach(m => $('meal-' + m[0]).addEventListener('input', e => {
+    const v = e.target.value.trim(); const r = rec(S.cur);
+    r.kcal[m[0]] = v === '' ? null : Math.max(0, Math.round(Number(v)) || 0);
+    recompute(r); renderBalance(r); dirty.add(S.cur); setBadge('wait'); clearTimeout(timer); timer = setTimeout(flush, 1000);
+  }));
+  $('memo').addEventListener('input', e => { rec(S.cur).memo = e.target.value; dirty.add(S.cur); setBadge('wait'); clearTimeout(timer); timer = setTimeout(flush, 1200); });
+
+  $('prevDay').onclick = () => { flush(); S.cur = addDays(S.cur, -1); renderToday(); setBadge(recorded(S.daily[S.cur]) ? 'ok' : 'none'); };
+  $('nextDay').onclick = () => { if (S.cur >= S.today) return; flush(); S.cur = addDays(S.cur, 1); renderToday(); };
+  $('minDown').onclick = () => { $('exMin').value = Math.max(5, (Number($('exMin').value) || 0) - 5); updatePreview(); };
+  $('minUp').onclick = () => { $('exMin').value = Math.min(600, (Number($('exMin').value) || 0) + 5); updatePreview(); };
+  $('exMin').addEventListener('input', updatePreview);
+  $('addEx').onclick = addEx;
+  $('saveMeasure').onclick = saveMeasure;
+  $('saveProf').onclick = saveProf;
+  document.querySelectorAll('#range button').forEach(b => b.onclick = () => {
+    S.range = Number(b.dataset.r); document.querySelectorAll('#range button').forEach(x => x.classList.toggle('on', x === b)); renderTrend();
+  });
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => { flush(); go(b.dataset.tab); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { flush(); return; }
+    const t = ymd(new Date()); if (t !== S.today) { const wasToday = S.cur === S.today; S.today = t; if (wasToday) S.cur = t; go('today'); }
+  });
+
+  $('loading').hidden = true; $('tabbar').hidden = false;
+  setBadge(recorded(S.daily[S.today]) ? 'ok' : 'none');
+  go('today');
+}
+
+function boot() {
+  if (!CFG || !CFG.url || !CFG.key) { $('connect').hidden = false; return; }
+  writeCfg(CFG);
+  $('connect').hidden = true; $('loading').hidden = false;
+  api('getInitialData').then(init).catch(err => {
+    $('loading').hidden = true; $('connect').hidden = false;
+    $('cUrl').value = CFG.url; $('cKey').value = CFG.key;
+    $('cMsg').textContent = '연결하지 못했어요: ' + err.message;
+  });
+}
+$('cGo').onclick = () => {
+  const url = $('cUrl').value.trim(), key = $('cKey').value.trim();
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) { $('cMsg').textContent = 'URL은 https://script.google.com/… 으로 시작해서 /exec 로 끝나야 해요.'; return; }
+  if (!key) { $('cMsg').textContent = '비밀 키를 넣어 주세요.'; return; }
+  CFG = { url: url, key: key }; $('cMsg').textContent = '';
+  boot();
+};
+$('reconnect').onclick = () => {
+  try { localStorage.removeItem(CFG_KEY); } catch (e) {}
+  history.replaceState(null, '', location.pathname);
+  location.reload();
+};
+boot();
+</script>
+</body>
+</html>
