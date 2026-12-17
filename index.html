@@ -302,7 +302,7 @@
       </div>
     </div>
     <div class="card">
-      <p class="label">주 1회 측정</p>
+      <p class="label">직접 입력 · 체중은 건강 앱에서 자동으로도 들어와요</p>
       <div class="fields">
         <div class="field"><label>날짜</label><input id="mDate" type="date"></div>
         <div class="field"><label>체중 kg</label><input id="mWeight" type="number" inputmode="decimal" step="0.1" placeholder="68.0"></div>
@@ -316,6 +316,10 @@
     <div class="card">
       <div class="row between"><p class="label" style="margin:0">체중 · 허리둘레</p><span class="delta" id="wDelta"></span></div>
       <div class="chartbox" style="margin-top:12px"><canvas id="cBody"></canvas><div class="empty" id="eBody" hidden>측정 기록이 쌓이면 그래프가 보여요</div></div>
+    </div>
+    <div class="card">
+      <div class="row between"><p class="label" style="margin:0">체지방률</p><span class="delta" id="fDelta"></span></div>
+      <div class="chartbox" style="margin-top:12px;height:170px"><canvas id="cFat"></canvas><div class="empty" id="eFat" hidden>건강 앱에서 체지방률이 들어오면 그래프가 보여요</div></div>
     </div>
     <div class="card">
       <div class="row between"><p class="label" style="margin:0">섭취 vs 소비</p><span class="small muted" id="kAvg"></span></div>
@@ -666,6 +670,7 @@ function renderTrend() {
 
   // 체중·허리
   const wr = ws.filter(x => x.date >= from);
+  const wrBody = wr.filter(x => x.weight !== null || x.waist !== null);
   const wPts = wr.filter(x => x.weight !== null), cPts = wr.filter(x => x.waist !== null);
   if (wPts.length >= 2) {
     const dlt = wPts[wPts.length - 1].weight - wPts[0].weight;
@@ -674,15 +679,33 @@ function renderTrend() {
   } else $('wDelta').textContent = '';
   draw('cBody', {
     type: 'line',
-    data: { labels: wr.map(x => shortDate(x.date)), datasets: [
-      { label: '체중 kg', data: wr.map(x => x.weight), borderColor: '#2D5A4E', backgroundColor: '#2D5A4E', yAxisID: 'y',
+    data: { labels: wrBody.map(x => shortDate(x.date)), datasets: [
+      { label: '체중 kg', data: wrBody.map(x => x.weight), borderColor: '#2D5A4E', backgroundColor: '#2D5A4E', yAxisID: 'y',
         tension: .35, pointRadius: 3, pointHoverRadius: 5, borderWidth: 2.2, spanGaps: true },
-      { label: '허리 cm', data: wr.map(x => x.waist), borderColor: '#B8895B', backgroundColor: '#B8895B', yAxisID: 'y2',
+      { label: '허리 cm', data: wrBody.map(x => x.waist), borderColor: '#B8895B', backgroundColor: '#B8895B', yAxisID: 'y2',
         tension: .35, pointRadius: 3, borderWidth: 1.8, borderDash: [4, 4], spanGaps: true, hidden: !cPts.length }
     ] },
     options: { plugins: { legend: { position: 'top', align: 'end' } }, interaction: { mode: 'index', intersect: false },
       scales: { x: axisX, y: axisY({ grace: '5%' }), y2: axisY({ position: 'right', grid: { display: false }, display: cPts.length > 0, grace: '5%' }) } }
   }, 'eBody', wPts.length + cPts.length < 2);
+
+  // 체지방률
+  const fPts = wr.filter(x => x.bodyFat !== null && x.bodyFat !== undefined);
+  if (fPts.length >= 2) {
+    const fd = fPts[fPts.length - 1].bodyFat - fPts[0].bodyFat;
+    $('fDelta').textContent = (fd > 0 ? '+' : '') + fd.toFixed(1) + ' %p';
+    $('fDelta').className = 'delta ' + (fd <= 0 ? 'down' : 'up');
+  } else $('fDelta').textContent = fPts.length ? fPts[0].bodyFat + '%' : '';
+  draw('cFat', {
+    type: 'line',
+    data: { labels: fPts.map(x => shortDate(x.date)), datasets: [
+      { label: '체지방률 %', data: fPts.map(x => x.bodyFat), borderColor: '#5F8D7F', backgroundColor: 'rgba(95,141,127,.12)',
+        fill: true, tension: .35, pointRadius: 3, borderWidth: 2.2 }
+    ] },
+    options: { plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: c => '체지방률 ' + c.parsed.y + '%' } } },
+      scales: { x: axisX, y: axisY({ grace: '10%' }) } }
+  }, 'eFat', fPts.length < 2);
 
   // 날짜 목록
   const days = [];
