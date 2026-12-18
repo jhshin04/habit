@@ -676,7 +676,7 @@ function renderTrend() {
     const dlt = wPts[wPts.length - 1].weight - wPts[0].weight;
     $('wDelta').textContent = (dlt > 0 ? '+' : '') + dlt.toFixed(1) + ' kg';
     $('wDelta').className = 'delta ' + (dlt <= 0 ? 'down' : 'up');
-  } else $('wDelta').textContent = '';
+  } else { $('wDelta').className = 'delta'; $('wDelta').textContent = wPts.length ? wPts[0].weight.toFixed(1) + ' kg' : ''; }
   draw('cBody', {
     type: 'line',
     data: { labels: wrBody.map(x => shortDate(x.date)), datasets: [
@@ -687,7 +687,7 @@ function renderTrend() {
     ] },
     options: { plugins: { legend: { position: 'top', align: 'end' } }, interaction: { mode: 'index', intersect: false },
       scales: { x: axisX, y: axisY({ grace: '5%' }), y2: axisY({ position: 'right', grid: { display: false }, display: cPts.length > 0, grace: '5%' }) } }
-  }, 'eBody', wPts.length + cPts.length < 2);
+  }, 'eBody', wPts.length + cPts.length < 1);
 
   // 체지방률
   const fPts = wr.filter(x => x.bodyFat !== null && x.bodyFat !== undefined);
@@ -705,7 +705,7 @@ function renderTrend() {
     options: { plugins: { legend: { display: false },
       tooltip: { callbacks: { label: c => '체지방률 ' + c.parsed.y + '%' } } },
       scales: { x: axisX, y: axisY({ grace: '10%' }) } }
-  }, 'eFat', fPts.length < 2);
+  }, 'eFat', fPts.length < 1);
 
   // 날짜 목록
   const days = [];
@@ -830,14 +830,29 @@ function init(data) {
   document.querySelectorAll('.tab').forEach(b => b.onclick = () => { flush(); go(b.dataset.tab); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { flush(); return; }
-    const t = ymd(new Date()); if (t !== S.today) { const wasToday = S.cur === S.today; S.today = t; if (wasToday) S.cur = t; go('today'); }
+    const t = ymd(new Date()); if (t !== S.today) { const wasToday = S.cur === S.today; S.today = t; if (wasToday) S.cur = t; }
+    refresh();
   });
+  window.addEventListener('pageshow', e => { if (e.persisted) refresh(); });
 
   $('loading').hidden = true; $('tabbar').hidden = false;
   setBadge(recorded(S.daily[S.today]) ? 'ok' : 'none');
   go('today');
 }
 
+let refreshing = false;
+function refresh() {
+  if (refreshing || !CFG) return;
+  refreshing = true;
+  api('getInitialData').then(d => {
+    refreshing = false;
+    const keep = {}; dirty.forEach(k => { keep[k] = S.daily[k]; });
+    S.daily = Object.assign(d.daily, keep);
+    S.ex = d.exercises; S.weekly = d.weekly; S.profile = d.profile;
+    const tab = (document.querySelector('.tab.on') || {}).dataset;
+    go(tab && tab.tab ? tab.tab : 'today');
+  }).catch(() => { refreshing = false; });
+}
 function boot() {
   if (!CFG || !CFG.url || !CFG.key) { $('connect').hidden = false; return; }
   writeCfg(CFG);
